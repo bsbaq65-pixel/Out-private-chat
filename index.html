@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Наш Чат 🔒</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #0e1621; color: white; margin: 0; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+        .header { background: #17212b; padding: 15px; text-align: center; color: #4eb1ff; font-weight: bold; border-bottom: 1px solid #000; box-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        #chat { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; background-image: url('https://www.transparenttextures.com/patterns/carbon-fibre.png'); }
+        .m { max-width: 80%; padding: 10px 15px; border-radius: 15px; font-size: 16px; line-height: 1.4; position: relative; word-wrap: break-word; }
+        .my { align-self: flex-end; background: #2b5278; border-bottom-right-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+        .her { align-self: flex-start; background: #182533; border-bottom-left-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+        .input-area { background: #17212b; padding: 12px; display: flex; gap: 10px; align-items: center; border-top: 1px solid #242f3d; }
+        input { flex: 1; background: #0e1621; border: 1px solid #242f3d; color: white; padding: 12px 15px; border-radius: 25px; outline: none; font-size: 16px; }
+        button { background: #4eb1ff; border: none; color: white; padding: 10px 20px; border-radius: 25px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        button:active { transform: scale(0.95); background: #3e90d1; }
+    </style>
+</head>
+<body>
+    <div class="header">Chatik 🔒</div>
+    <div id="chat"></div>
+    <div class="input-area">
+        <input type="text" id="msg" placeholder="Напиши что-нибудь..." autocomplete="off">
+        <button id="send">➤</button>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+    <script>
+        // Твои обновленные данные из текста
+        const firebaseConfig = {
+            apiKey: "AIzaSyDLCW8nU9bhtZeyAxlPl4V-nna24byXu3w",
+            authDomain: "chatik-b4293.firebaseapp.com",
+            projectId: "chatik-b4293",
+            storageBucket: "chatik-b4293.firebasestorage.app",
+            messagingSenderId: "826963471866",
+            appId: "1:826963471866:web:d557285d012b39934d4843",
+            measurementId: "G-1LXJK7CH4W"
+        };
+
+        // Инициализация
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        
+        // Переменная для имени (поменяй на "Она" в версии для девушки)
+        const user = "Я"; 
+
+        const sendBtn = document.getElementById('send');
+        const input = document.getElementById('msg');
+        const chatDiv = document.getElementById('chat');
+
+        // Функция отправки
+        sendBtn.onclick = () => {
+            const t = input.value.trim();
+            if(t) {
+                db.ref('messages').push({
+                    u: user,
+                    t: t,
+                    time: Date.now()
+                });
+                input.value = '';
+            }
+        };
+
+        // Отправка по кнопке Enter
+        input.onkeypress = (e) => { if(e.key === 'Enter') sendBtn.onclick(); };
+
+        // Слушаем новые сообщения
+        db.ref('messages').limitToLast(50).on('value', (snapshot) => {
+            chatDiv.innerHTML = '';
+            snapshot.forEach(child => {
+                const data = child.val();
+                const div = document.createElement('div');
+                // Если сообщение от "Я", оно справа, если нет — слева
+                div.className = 'm ' + (data.u === user ? 'my' : 'her');
+                div.innerText = data.t;
+                chatDiv.appendChild(div);
+            });
+            // Авто-прокрутка вниз
+            chatDiv.scrollTop = chatDiv.scrollHeight;
+        });
+    </script>
+</body>
+</html>
